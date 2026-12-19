@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en" data-wallpaper="tahoe-mist" data-polarity="light" data-glass="standard">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+  />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="meta-theme-color" content="#e6eef7" />
+  <meta name="description" content="StudySprint — Local-first Apple Liquid Glass study planner and grasp tracker." />
+  <title>StudySprint — Study Planner &amp; Grasp Tracker</title>
+
+  <!-- Single-Asset Policy: Inter font only -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Single-Asset Policy: Phosphor Icons (Regular monochrome SF-style strokes) -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css"
+  />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Layered wallpaper canvas rendered purely in CSS -->
+  <div class="wallpaper-canvas" aria-hidden="true">
+    <div class="wallpaper-mesh"></div>
+    <div class="wallpaper-scrim"></div>
+  </div>
+
+  <!-- Architectural Study Desk SVG Entrance -->
+  <div id="desk-entrance-root" class="desk-entrance" hidden aria-label="StudySprint Study Desk Entrance">
+    <div class="desk-entrance-stage" id="desk-entrance-stage">
+      <div class="desk-canvas-wrap">
+        <div class="desk-svg-host" id="desk-svg-host"></div>
+        <div class="desk-screen-overlay">
+          <div class="desk-neon-wordmark" aria-label="StudySprint">StudySprint</div>
+          <div class="desk-actions-dock">
+            <div class="desk-thought-wrap">
+              <p class="desk-thought-text" id="desk-thought-text"></p>
+              <button
+                type="button"
+                class="desk-thought-cycle"
+                id="desk-thought-cycle"
+                aria-label="Next study thought"
+                title="Next study thought"
+              >
+                <i class="ph ph-arrows-clockwise" aria-hidden="true"></i>
+              </button>
+            </div>
+            <button
+              type="button"
+              class="desk-start-btn"
+              id="desk-start-btn"
+              aria-label="Start Session and enter Command Centre"
+            >
+              <span>Start Session</span>
+              <i class="ph ph-arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div class="app-shell" id="app-shell">
+    <!-- Always-On Top Live Status Bar -->
+    <header class="status-bar" id="status-bar">
+      <div class="status-bar-inner">
+        <div class="status-left">
+          <a href="#view-pulse" class="brand-mark" id="brand-mark" aria-label="StudySprint Command Centre">
+            <span class="brand-glyph" aria-hidden="true">
+              <i class="ph ph-squares-four"></i>
+            </span>
+            <span class="brand-name">StudySprint</span>
+          </a>
+
+          <button
+            type="button"
+            class="status-pill progress-pill"
+            id="status-progress-pill"
+            title="Click to edit weekly study goal"
+          >
+            <span class="status-pill-text tabular" id="status-progress-text">0 / 10 hrs · 0%</span>
+            <span class="mini-progress-track" aria-hidden="true">
+              <span class="mini-progress-fill" id="status-progress-fill"></span>
+            </span>
+          </button>
+        </div>
+
+        <div class="status-center">
+          <!-- Live Timer Activity Pill (powered by computeStatusSnapshot(); visible when timer is active) -->
+          <button
+            type="button"
+            class="status-pill live-timer-pill"
+            id="live-timer-pill"
+            hidden
+            aria-live="polite"
+            title="Open Timer"
+          >
+            <span class="live-dot" aria-hidden="true"></span>
+            <i class="ph ph-timer" aria-hidden="true"></i>
+            <span class="live-timer-label" id="live-timer-label">Focus</span>
+            <span class="live-timer-time tabular" id="live-timer-time">00:00</span>
+          </button>
+        </div>
+
+        <div class="status-right">
+          <button
+            type="button"
+            class="status-pill horizon-pill"
+            id="status-horizon-pill"
+            title="Set or edit Countdown exam"
+          >
+            <i class="ph ph-calendar-blank" id="status-horizon-icon" aria-hidden="true"></i>
+            <span class="horizon-pill-text tabular" id="status-horizon-text">+ Exam</span>
+          </button>
+
+          <button
+            type="button"
+            class="status-icon-btn"
+            id="status-desk-replay-btn"
+            aria-label="Replay Study Desk entrance"
+            title="Replay Study Desk entrance"
+          >
+            <i class="ph ph-laptop" aria-hidden="true"></i>
+          </button>
+
+          <button
+            type="button"
+            class="status-icon-btn"
+            id="status-faq-btn"
+            aria-label="FAQs &amp; Guide"
+            title="FAQs &amp; Guide"
+          >
+            <i class="ph ph-question" aria-hidden="true"></i>
+          </button>
+
+          <button
+            type="button"
+            class="status-icon-btn"
+            id="status-alert-btn"
+            aria-label="Alerts"
+            title="Jump to Alerts"
+          >
+            <i class="ph ph-bell" id="status-alert-icon" aria-hidden="true"></i>
+            <span class="alert-badge-dot tabular" id="status-alert-badge" hidden>0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scroll Area -->
+    <main class="main-scroll" id="main-scroll">
+      <!-- Primary Workspace: Command Centre + Archive -->
+      <div class="workspace-container" id="workspace-primary">
+        <!-- Command Centre View (F5 & F6) -->
+        <section class="view-section" id="view-pulse" aria-labelledby="pulse-heading">
+          <div class="section-header">
+            <div class="section-title-group">
+              <h1 id="pulse-heading" class="page-title">Command Centre</h1>
+              <p class="section-subtitle">Rolling 7-day study dashboard · Today + 6 prior days</p>
+            </div>
+            <div class="section-actions">
+              <button type="button" class="btn btn-primary" id="pulse-quick-log-btn">
+                <i class="ph ph-plus-circle" aria-hidden="true"></i>
+                <span>Capture</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- F6 Alerts (Smart Alerts + Coach) -->
+          <section class="radar-section" id="focus-radar" aria-labelledby="radar-heading">
+            <div class="sub-header">
+              <h2 id="radar-heading" class="sub-title">
+                <i class="ph ph-broadcast" aria-hidden="true"></i>
+                <span>Alerts</span>
+              </h2>
+              <span class="sub-meta">Live alerts &amp; local study coach</span>
+            </div>
+            <div class="radar-grid">
+              <div class="alerts-stack" id="alerts-container" aria-live="polite"></div>
+              <article class="glass-card coach-card" id="coach-card" aria-label="Local Study Coach">
+                <div class="coach-top">
+                  <span class="coach-chip">
+                    <i class="ph ph-sparkle" aria-hidden="true"></i>
+                    <span>Next Move</span>
+                  </span>
+                  <span class="coach-duration tabular" id="coach-duration">25 min</span>
+                </div>
+                <h3 class="coach-title" id="coach-title">Start Your First Sprint</h3>
+                <p class="coach-body" id="coach-body">Log a focus sprint to calibrate your pace and Grasp.</p>
+                <div class="coach-footer">
+                  <span class="coach-reason" id="coach-reason">Local advice · zero API keys</span>
+                  <button type="button" class="btn btn-tonal btn-sm" id="coach-log-btn">
+                    <i class="ph ph-play-circle" aria-hidden="true"></i>
+                    <span>Log This</span>
+                  </button>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- F5 4 Bento KPI Cards -->
+          <section class="kpi-grid" aria-label="Key study metrics">
+            <!-- 1. Last 7 Days -->
+            <article class="glass-card kpi-card" id="kpi-card-7d">
+              <div class="kpi-head">
+                <span class="kpi-label">Last 7 Days</span>
+                <span class="kpi-icon-wrap" aria-hidden="true">
+                  <i class="ph ph-clock"></i>
+                </span>
+              </div>
+              <div class="kpi-value tabular" id="kpi-hours-value">0 hrs</div>
+              <div class="kpi-meta tabular" id="kpi-sessions-meta">0 sessions · Rolling 7d</div>
+            </article>
+
+            <!-- 2. Weekly Goal Progress -->
+            <article class="glass-card kpi-card kpi-card-goal" id="kpi-card-goal">
+              <div class="kpi-head">
+                <span class="kpi-label">Weekly Goal</span>
+                <span class="kpi-goal-tag tabular" id="kpi-goal-tag">10 hrs</span>
+              </div>
+              <div class="goal-ring-row">
+                <div class="progress-ring-box" aria-hidden="true">
+                  <svg class="progress-ring-svg" viewBox="0 0 64 64" width="60" height="60">
+                    <circle class="progress-ring-track" cx="32" cy="32" r="25" />
+                    <circle class="progress-ring-arc" id="kpi-ring-arc" cx="32" cy="32" r="25" />
+                  </svg>
+                  <span class="progress-ring-label tabular" id="kpi-ring-pct">0%</span>
+                </div>
+                <div class="goal-bar-col">
+                  <div class="goal-pace-value tabular" id="kpi-goal-remaining">10 hrs left</div>
+                  <div class="goal-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="kpi-goal-progressbar">
+                    <div class="goal-fill" id="kpi-goal-fill"></div>
+                    <span class="goal-tick" style="left: 25%" aria-hidden="true"></span>
+                    <span class="goal-tick" style="left: 50%" aria-hidden="true"></span>
+                    <span class="goal-tick" style="left: 75%" aria-hidden="true"></span>
+                  </div>
+                  <div class="goal-tick-labels tabular" aria-hidden="true">
+                    <span>0</span>
+                    <span>25</span>
+                    <span>50</span>
+                    <span>75</span>
+                    <span>100%</span>
+                  </div>
+                  <div class="kpi-meta tabular" id="kpi-pace-copy">Need 86 min/day</div>
+                </div>
+              </div>
+            </article>
+
+            <!-- 3. Weakest Subject -->
+            <article class="glass-card kpi-card" id="kpi-card-weakest">
+              <div class="kpi-head">
+                <span class="kpi-label">Weakest Subject</span>
+                <span class="kpi-icon-wrap" aria-hidden="true">
+                  <i class="ph ph-target"></i>
+                </span>
+              </div>
+              <div class="kpi-subject-row" id="kpi-weakest-main">
+                <span class="kpi-value" id="kpi-weakest-name">No ratings yet</span>
+              </div>
+              <div class="kpi-meta tabular" id="kpi-weakest-meta">Grasp · Confidence 1–5</div>
+            </article>
+
+            <!-- 4. Study Streak -->
+            <article class="glass-card kpi-card" id="kpi-card-streak">
+              <div class="kpi-head">
+                <span class="kpi-label">Study Streak</span>
+                <span class="kpi-icon-wrap" aria-hidden="true">
+                  <i class="ph ph-fire"></i>
+                </span>
+              </div>
+              <div class="kpi-value tabular" id="kpi-streak-value">0 days</div>
+              <div class="kpi-meta" id="kpi-streak-meta">Consecutive local days</div>
+            </article>
+          </section>
+
+          <!-- F5 Study Time per Subject Chart Card -->
+          <section class="glass-card chart-card" id="subject-chart-card" aria-labelledby="chart-heading">
+            <div class="chart-card-head">
+              <div>
+                <h2 id="chart-heading" class="card-title">Study Time per Subject</h2>
+                <p class="card-subtitle">Horizontal time share · Sorted by minutes with avg Grasp</p>
+              </div>
+              <div class="segmented-control" role="tablist" aria-label="Subject chart time range" id="chart-scope-tabs">
+                <button
+                  type="button"
+                  class="segment-btn is-active"
+                  role="tab"
+                  aria-selected="true"
+                  data-chart-scope="7d"
+                >Last 7 Days</button>
+                <button
+                  type="button"
+                  class="segment-btn"
+                  role="tab"
+                  aria-selected="false"
+                  data-chart-scope="all"
+                >All Time</button>
+              </div>
+            </div>
+            <div class="chart-body" id="subject-chart-body"></div>
+          </section>
+        </section>
+
+        <!-- Archive View (F2, F3, F4) -->
+        <section class="view-section chronicle-section" id="view-chronicle" aria-labelledby="chronicle-heading">
+          <div class="section-header">
+            <div class="section-title-group">
+              <h2 id="chronicle-heading" class="page-title section-h2">Archive</h2>
+              <p class="section-subtitle">Saved study history · Search, filter, edit, or undo delete</p>
+            </div>
+            <span class="count-pill tabular" id="chronicle-count-pill">0 sessions</span>
+          </div>
+
+          <!-- F4 Filter Bar -->
+          <div class="glass-card filter-bar" id="chronicle-filter-bar" role="search" aria-label="Filter study sessions">
+            <div class="filter-field filter-search-wrap">
+              <i class="ph ph-magnifying-glass filter-icon" aria-hidden="true"></i>
+              <input
+                type="search"
+                id="chr-search"
+                class="glass-input filter-search-input"
+                placeholder="Search subjects or topics… ( / )"
+                aria-label="Search sessions by subject or topic"
+                autocomplete="off"
+                enterkeyhint="search"
+              />
+              <button
+                type="button"
+                class="input-clear-btn"
+                id="chr-search-clear"
+                aria-label="Clear search"
+                hidden
+              >
+                <i class="ph ph-x-circle" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <div class="filter-field">
+              <label for="chr-subject" class="sr-only">Subject filter</label>
+              <select id="chr-subject" class="glass-input glass-select" aria-label="Filter by subject">
+                <option value="ALL">All Subjects</option>
+              </select>
+            </div>
+
+            <div class="filter-field filter-date-field">
+              <label for="chr-from" class="filter-date-label">From</label>
+              <input type="date" id="chr-from" class="glass-input filter-date-input" aria-label="From date" />
+            </div>
+
+            <div class="filter-field filter-date-field">
+              <label for="chr-to" class="filter-date-label">To</label>
+              <input type="date" id="chr-to" class="glass-input filter-date-input" aria-label="To date" />
+            </div>
+
+            <button type="button" class="btn btn-tonal btn-sm clear-filters-btn" id="chr-clear-filters" hidden>
+              <i class="ph ph-x" aria-hidden="true"></i>
+              <span>Clear Filters</span>
+            </button>
+          </div>
+
+          <!-- F2 & F3 History List -->
+          <div class="glass-card history-surface" id="chronicle-list-surface">
+            <div id="chronicle-list" class="history-list" role="list" aria-label="Study session history"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Timer Multi-Face Focus Timer Panel -->
+      <section
+        class="workspace-container view-section"
+        id="chrono-panel-root"
+        aria-labelledby="chrono-heading"
+        hidden
+      >
+        <div class="section-header">
+          <div class="section-title-group">
+            <h1 id="chrono-heading" class="page-title">Timer</h1>
+            <p class="section-subtitle">Multi-face focus timer · Synced to Live Status Bar</p>
+          </div>
+          <div class="segmented-control" role="tablist" aria-label="Timer mode" id="chrono-mode-tabs">
+            <button type="button" class="segment-btn is-active" role="tab" aria-selected="true" data-chrono-mode="countdown">Countdown</button>
+            <button type="button" class="segment-btn" role="tab" aria-selected="false" data-chrono-mode="stopwatch">Stopwatch</button>
+          </div>
+        </div>
+
+        <div class="chrono-layout">
+          <article class="glass-card chrono-stage-card">
+            <div class="chrono-top-bar">
+              <div class="segmented-control segmented-sm" role="tablist" aria-label="Timer face" id="chrono-face-tabs">
+                <button type="button" class="segment-btn" role="tab" aria-selected="false" data-chrono-face="digital">Digital</button>
+                <button type="button" class="segment-btn" role="tab" aria-selected="false" data-chrono-face="analog">Analog</button>
+                <button type="button" class="segment-btn" role="tab" aria-selected="false" data-chrono-face="glacier">Ice Cube</button>
+                <button type="button" class="segment-btn" role="tab" aria-selected="false" data-chrono-face="ring">Ring</button>
+              </div>
+              <span class="count-pill tabular" id="chrono-state-pill">Idle</span>
+            </div>
+
+            <div class="chrono-face-stage" id="chrono-face-stage" aria-live="off"></div>
+
+            <div class="chrono-controls">
+              <button type="button" class="btn btn-primary chrono-main-btn" id="chrono-toggle-btn">
+                <i class="ph ph-play" id="chrono-toggle-icon" aria-hidden="true"></i>
+                <span id="chrono-toggle-label">Start</span>
+              </button>
+              <button type="button" class="btn btn-ghost" id="chrono-reset-btn">
+                <i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i>
+                <span>Reset</span>
+              </button>
+              <button type="button" class="btn btn-tonal" id="chrono-finish-btn">
+                <i class="ph ph-check-circle" aria-hidden="true"></i>
+                <span>Finish &amp; Log Session</span>
+              </button>
+            </div>
+          </article>
+
+          <aside class="glass-card chrono-setup-card" aria-label="Sprint configuration">
+            <div class="form-group" id="chrono-duration-group">
+              <span class="form-label">Countdown Duration</span>
+              <div class="chip-row chrono-preset-row">
+                <button type="button" class="preset-chip tabular" data-chrono-duration="25">25m</button>
+                <button type="button" class="preset-chip tabular" data-chrono-duration="45">45m</button>
+                <button type="button" class="preset-chip tabular" data-chrono-duration="50">50m</button>
+                <div class="chrono-custom-min">
+                  <input
+                    type="number"
+                    id="chrono-custom-minutes"
+                    class="glass-input tabular"
+                    min="1"
+                    max="180"
+                    inputmode="numeric"
+                    placeholder="Custom"
+                    aria-label="Custom countdown minutes"
+                  />
+                  <span class="chrono-custom-unit">min</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="chrono-subject" class="form-label">Subject</label>
+              <input
+                type="text"
+                id="chrono-subject"
+                class="glass-input"
+                maxlength="60"
+                placeholder="e.g., Maths, Science"
+                autocomplete="off"
+              />
+              <div class="kit-quick-picks" id="chrono-kit-chips" aria-label="Library subjects"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="chrono-topic" class="form-label">Topic <span class="label-optional">(optional)</span></label>
+              <input
+                type="text"
+                id="chrono-topic"
+                class="glass-input"
+                maxlength="120"
+                placeholder="e.g., Linear algebra proofs"
+                autocomplete="off"
+              />
+            </div>
+
+            <p class="chrono-persistence-note">
+              <i class="ph ph-info" aria-hidden="true"></i>
+              <span>Active sprints persist in <code>localStorage</code> and stay visible in the top status bar across tabs and reloads.</span>
+            </p>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <!-- Responsive Floating Liquid Glass Dock (Strict monochrome SF-style icons) -->
+    <nav class="dock-root" id="dock-root" aria-label="Primary navigation">
+      <!-- Desktop Single Capsule (>=640px) -->
+      <div class="dock-capsule dock-desktop" role="toolbar" aria-label="Workspace dock">
+        <button type="button" class="dock-item is-active" data-dock-action="pulse" aria-current="page" aria-label="Command Centre">
+          <i class="ph ph-squares-four" aria-hidden="true"></i>
+          <span class="dock-tooltip" role="tooltip">Command Centre</span>
+          <span class="dock-dot" aria-hidden="true"></span>
+        </button>
+
+        <button type="button" class="dock-item" data-dock-action="quick-log" aria-label="Capture">
+          <i class="ph ph-plus-circle" aria-hidden="true"></i>
+          <span class="dock-tooltip" role="tooltip">Capture</span>
+          <span class="dock-dot" aria-hidden="true"></span>
+        </button>
+
+        <button type="button" class="dock-item" data-dock-action="chrono" aria-label="Timer">
+          <i class="ph ph-timer" aria-hidden="true"></i>
+          <span class="dock-tooltip" role="tooltip">Timer</span>
+          <span class="dock-dot" aria-hidden="true"></span>
+        </button>
+
+        <button type="button" class="dock-item dock-launchpad" data-dock-action="launchpad" aria-label="Launchpad">
+          <span class="launchpad-ring" aria-hidden="true">
+            <i class="ph ph-rocket-launch"></i>
+          </span>
+          <span class="dock-tooltip" role="tooltip">Launchpad</span>
+        </button>
+
+        <button type="button" class="dock-item" data-dock-action="chronicle" aria-label="Archive">
+          <i class="ph ph-archive" aria-hidden="true"></i>
+          <span class="dock-tooltip" role="tooltip">Archive</span>
+          <span class="dock-dot" aria-hidden="true"></span>
+        </button>
+
+        <button type="button" class="dock-item" data-dock-action="course-kit" aria-label="Library">
+          <i class="ph ph-books" aria-hidden="true"></i>
+          <span class="dock-tooltip" role="tooltip">Library</span>
+          <span class="dock-dot" aria-hidden="true"></span>
+        </button>
+
+        <button type="button" class="dock-item" data-dock-action="studio" aria-label="Preferences">
+          <i class="ph ph-sliders-horizontal" aria-hidden="true"></i>
+          <span class="dock-tooltip" role="tooltip">Preferences</span>
+          <span class="dock-dot" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <!-- Mobile Double-Decker Stack (<640px) -->
+      <div class="dock-mobile-stack" aria-label="Mobile workspace dock">
+        <!-- Top Deck (40px visual height; >=44px tap targets) -->
+        <div class="dock-capsule dock-deck-top" role="toolbar" aria-label="Secondary actions">
+          <button type="button" class="dock-item dock-top-item" data-dock-action="chrono" aria-label="Timer">
+            <i class="ph ph-timer" aria-hidden="true"></i>
+            <span class="dock-mini-label">Timer</span>
+          </button>
+          <button type="button" class="dock-item dock-top-item" data-dock-action="course-kit" aria-label="Library">
+            <i class="ph ph-books" aria-hidden="true"></i>
+            <span class="dock-mini-label">Library</span>
+          </button>
+          <button type="button" class="dock-item dock-top-item" data-dock-action="studio" aria-label="Preferences">
+            <i class="ph ph-sliders-horizontal" aria-hidden="true"></i>
+            <span class="dock-mini-label">Preferences</span>
+          </button>
+        </div>
+
+        <!-- Base Deck (50px visual height; >=44px tap targets) -->
+        <div class="dock-capsule dock-deck-base" role="toolbar" aria-label="Primary actions">
+          <button type="button" class="dock-item is-active" data-dock-action="pulse" aria-current="page" aria-label="Command Centre">
+            <i class="ph ph-squares-four" aria-hidden="true"></i>
+            <span class="dock-dot" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="dock-item" data-dock-action="quick-log" aria-label="Capture">
+            <i class="ph ph-plus-circle" aria-hidden="true"></i>
+            <span class="dock-dot" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="dock-item dock-launchpad" data-dock-action="launchpad" aria-label="Launchpad">
+            <span class="launchpad-ring" aria-hidden="true">
+              <i class="ph ph-rocket-launch"></i>
+            </span>
+          </button>
+          <button type="button" class="dock-item" data-dock-action="chronicle" aria-label="Archive">
+            <i class="ph ph-archive" aria-hidden="true"></i>
+            <span class="dock-dot" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Bottom-Floating Undo / Feedback Toast Region -->
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL SHEETS (scale 0.95 -> 1, 250ms in / 150ms out)                  -->
+  <!-- ===================================================================== -->
+
+  <!-- 1. Capture Modal Sheet (Add & Edit) -->
+  <div class="modal-backdrop" id="quick-log-modal" role="dialog" aria-modal="true" aria-labelledby="ql-title" hidden>
+    <div class="modal-scrim" data-close-modal="quick-log-modal"></div>
+    <div class="modal-sheet glass-sheet">
+      <div class="sheet-header">
+        <div>
+          <h2 id="ql-title" class="sheet-title">Capture</h2>
+          <p class="sheet-subtitle" id="ql-subtitle">Record a study session · Updates Command Centre &amp; Alerts live</p>
+        </div>
+        <button type="button" class="icon-close-btn" data-close-modal="quick-log-modal" aria-label="Close Capture">
+          <i class="ph ph-x" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <form id="quick-log-form" class="sheet-body" novalidate>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="ql-date" class="form-label">Date</label>
+            <input type="date" id="ql-date" class="glass-input" required />
+            <p class="field-error" id="ql-err-date" role="alert" hidden></p>
+          </div>
+          <div class="form-group">
+            <label for="ql-minutes" class="form-label">Minutes Studied</label>
+            <input
+              type="number"
+              id="ql-minutes"
+              class="glass-input tabular"
+              inputmode="decimal"
+              placeholder="45"
+              step="any"
+            />
+            <p class="field-error" id="ql-err-minutes" role="alert" hidden></p>
+          </div>
+        </div>
+
+        <div class="chip-row" aria-label="Quick duration presets">
+          <span class="chip-row-label">Add</span>
+          <button type="button" class="preset-chip tabular" data-add-minutes="25">+25m</button>
+          <button type="button" class="preset-chip tabular" data-add-minutes="45">+45m</button>
+          <button type="button" class="preset-chip tabular" data-add-minutes="60">+60m</button>
+        </div>
+
+        <div class="form-group">
+          <label for="ql-subject" class="form-label">Subject</label>
+          <input
+            type="text"
+            id="ql-subject"
+            class="glass-input"
+            maxlength="60"
+            placeholder="e.g., Maths, Science, History"
+            autocomplete="off"
+          />
+          <p class="field-error" id="ql-err-subject" role="alert" hidden></p>
+
+          <div class="kit-quick-picks" id="ql-kit-chips" aria-label="Saved Library subjects"></div>
+
+          <!-- Smart Library Prompt -->
+          <div class="kit-prompt" id="ql-kit-prompt" hidden>
+            <div class="kit-prompt-copy">
+              <i class="ph ph-books" aria-hidden="true"></i>
+              <span id="ql-kit-prompt-text">New subject detected</span>
+            </div>
+            <div class="segmented-control segmented-sm" role="radiogroup" aria-label="Save subject option" id="ql-kit-choice">
+              <button type="button" class="segment-btn is-active" role="radio" aria-checked="true" data-kit-save="true">
+                Save to Library
+              </button>
+              <button type="button" class="segment-btn" role="radio" aria-checked="false" data-kit-save="false">
+                This Session Only
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="ql-topic" class="form-label">Topic <span class="label-optional">(optional)</span></label>
+          <input
+            type="text"
+            id="ql-topic"
+            class="glass-input"
+            maxlength="120"
+            placeholder="e.g., Algebra basics, Cellular respiration"
+            autocomplete="off"
+          />
+          <p class="field-error" id="ql-err-topic" role="alert" hidden></p>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label" id="ql-confidence-label">Grasp · Confidence 1–5</span>
+          <div class="confidence-selector" id="ql-confidence-selector" role="radiogroup" aria-labelledby="ql-confidence-label">
+            <button type="button" class="conf-btn" data-confidence="1" role="radio" aria-checked="false">
+              <span class="conf-num tabular">1</span>
+              <span class="conf-word">Lost</span>
+            </button>
+            <button type="button" class="conf-btn" data-confidence="2" role="radio" aria-checked="false">
+              <span class="conf-num tabular">2</span>
+              <span class="conf-word">Shaky</span>
+            </button>
+            <button type="button" class="conf-btn is-active" data-confidence="3" role="radio" aria-checked="true">
+              <span class="conf-num tabular">3</span>
+              <span class="conf-word">Okay</span>
+            </button>
+            <button type="button" class="conf-btn" data-confidence="4" role="radio" aria-checked="false">
+              <span class="conf-num tabular">4</span>
+              <span class="conf-word">Solid</span>
+            </button>
+            <button type="button" class="conf-btn" data-confidence="5" role="radio" aria-checked="false">
+              <span class="conf-num tabular">5</span>
+              <span class="conf-word">Mastered</span>
+            </button>
+          </div>
+          <p class="field-error" id="ql-err-confidence" role="alert" hidden></p>
+        </div>
+
+        <div class="sheet-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="quick-log-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="ql-submit-btn">Save Session</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Library Modal Sheet -->
+  <div class="modal-backdrop" id="course-kit-modal" role="dialog" aria-modal="true" aria-labelledby="ck-title" hidden>
+    <div class="modal-scrim" data-close-modal="course-kit-modal"></div>
+    <div class="modal-sheet glass-sheet">
+      <div class="sheet-header">
+        <div>
+          <h2 id="ck-title" class="sheet-title">Library</h2>
+          <p class="sheet-subtitle">Reusable subjects &amp; semantic colors · Removing keeps past logs</p>
+        </div>
+        <button type="button" class="icon-close-btn" data-close-modal="course-kit-modal" aria-label="Close Library">
+          <i class="ph ph-x" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="sheet-body">
+        <form id="course-kit-form" class="ck-add-form" novalidate>
+          <div class="ck-add-row">
+            <input
+              type="text"
+              id="ck-name-input"
+              class="glass-input"
+              maxlength="60"
+              placeholder="Add subject (e.g., Organic Chemistry)"
+              aria-label="New Library subject name"
+              autocomplete="off"
+            />
+            <button type="submit" class="btn btn-primary ck-add-btn">
+              <i class="ph ph-plus" aria-hidden="true"></i>
+              <span>Add</span>
+            </button>
+          </div>
+          <div class="color-swatch-row" id="ck-color-swatches" role="radiogroup" aria-label="Subject accent color"></div>
+          <p class="field-error" id="ck-err-name" role="alert" hidden></p>
+        </form>
+
+        <div class="ck-list" id="ck-list" role="list" aria-label="Saved Library subjects"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Preferences Modal Sheet -->
+  <div class="modal-backdrop" id="studio-modal" role="dialog" aria-modal="true" aria-labelledby="studio-title" hidden>
+    <div class="modal-scrim" data-close-modal="studio-modal"></div>
+    <div class="modal-sheet glass-sheet modal-sheet-lg">
+      <div class="sheet-header">
+        <div>
+          <h2 id="studio-title" class="sheet-title">Preferences</h2>
+          <p class="sheet-subtitle">Appearance, goals, Desk, timers, data &amp; FAQs</p>
+        </div>
+        <button type="button" class="icon-close-btn" data-close-modal="studio-modal" aria-label="Close Preferences">
+          <i class="ph ph-x" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="studio-tabs-wrap">
+        <div class="segmented-control studio-tabs" role="tablist" aria-label="Preferences sections" id="studio-tabs">
+          <button type="button" class="segment-btn is-active" role="tab" aria-selected="true" data-studio-tab="appearance">Appearance</button>
+          <button type="button" class="segment-btn" role="tab" aria-selected="false" data-studio-tab="goals">Goals &amp; Data</button>
+          <button type="button" class="segment-btn" role="tab" aria-selected="false" data-studio-tab="desk">Desk</button>
+          <button type="button" class="segment-btn" role="tab" aria-selected="false" data-studio-tab="timers">Timers</button>
+          <button type="button" class="segment-btn" role="tab" aria-selected="false" data-studio-tab="faqs">FAQs</button>
+        </div>
+      </div>
+
+      <div class="sheet-body studio-body">
+        <!-- Tab 1: Appearance -->
+        <div class="studio-pane" id="studio-pane-appearance" role="tabpanel">
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Theme Polarity</div>
+              <div class="settings-hint">Auto matches the selected wallpaper’s native contrast</div>
+            </div>
+            <div class="segmented-control segmented-sm" role="radiogroup" aria-label="Theme polarity" id="setting-theme-group">
+              <button type="button" class="segment-btn" role="radio" data-theme-value="auto">Auto</button>
+              <button type="button" class="segment-btn" role="radio" data-theme-value="light">Light</button>
+              <button type="button" class="segment-btn" role="radio" data-theme-value="dark">Dark</button>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Glass Depth</div>
+              <div class="settings-hint">Adjust frosted blur &amp; surface translucency</div>
+            </div>
+            <div class="segmented-control segmented-sm" role="radiogroup" aria-label="Glass depth" id="setting-glass-group">
+              <button type="button" class="segment-btn" role="radio" data-glass-value="subtle">Subtle</button>
+              <button type="button" class="segment-btn" role="radio" data-glass-value="standard">Standard</button>
+              <button type="button" class="segment-btn" role="radio" data-glass-value="deep">Vivid</button>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Reduced Motion</div>
+              <div class="settings-hint">Shortens transitions &amp; removes scale movement</div>
+            </div>
+            <button
+              type="button"
+              class="ios-switch"
+              id="setting-reduced-motion"
+              role="switch"
+              aria-checked="false"
+              aria-label="Toggle reduced motion"
+            >
+              <span class="ios-switch-thumb" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <div class="settings-block">
+            <div class="settings-label">Studio Wallpapers</div>
+            <div class="settings-hint">9 atmospheric gradients with paired WCAG AA+ foreground tokens</div>
+            <div class="wallpaper-grid" id="wallpaper-grid" role="radiogroup" aria-label="Studio wallpaper"></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Goals & Data -->
+        <div class="studio-pane" id="studio-pane-goals" role="tabpanel" hidden>
+          <form id="goal-form" class="settings-block-form" novalidate>
+            <div class="settings-label">Weekly Study Goal (hours)</div>
+            <div class="settings-hint">Rolling 7-day target (0.5 to 168 hours)</div>
+            <div class="inline-action-row">
+              <input
+                type="number"
+                id="setting-goal-input"
+                class="glass-input tabular"
+                min="0.5"
+                max="168"
+                step="0.5"
+                inputmode="decimal"
+                aria-label="Weekly goal hours"
+              />
+              <button type="submit" class="btn btn-primary btn-sm-wide">Save Goal</button>
+            </div>
+            <p class="field-error" id="err-weekly-goal" role="alert" hidden></p>
+          </form>
+
+          <form id="horizon-form" class="settings-block-form" novalidate>
+            <div class="settings-label">Countdown · Upcoming Exam</div>
+            <div class="settings-hint">Pinned to the top Live Status Bar</div>
+            <div class="form-row-2">
+              <input
+                type="text"
+                id="setting-horizon-name"
+                class="glass-input"
+                maxlength="80"
+                placeholder="e.g., Midterm Exams"
+                aria-label="Exam name"
+              />
+              <input
+                type="date"
+                id="setting-horizon-date"
+                class="glass-input"
+                aria-label="Exam date"
+              />
+            </div>
+            <div class="inline-btn-pair">
+              <button type="submit" class="btn btn-primary btn-sm-wide">Save Exam</button>
+              <button type="button" class="btn btn-ghost" id="horizon-clear-btn">Clear Exam</button>
+            </div>
+            <p class="field-error" id="err-horizon" role="alert" hidden></p>
+          </form>
+
+          <div class="settings-block">
+            <div class="settings-label">Local Data &amp; Backup</div>
+            <div class="settings-hint">Stored solely in your browser’s <code>localStorage</code>. Zero servers, zero logins.</div>
+            <div class="data-actions-grid">
+              <button type="button" class="btn btn-tonal" id="btn-load-sample">
+                <i class="ph ph-sparkle" aria-hidden="true"></i>
+                <span>Load Sample Data</span>
+              </button>
+              <button type="button" class="btn btn-tonal" id="btn-export-json">
+                <i class="ph ph-file-code" aria-hidden="true"></i>
+                <span>Export JSON</span>
+              </button>
+              <button type="button" class="btn btn-tonal" id="btn-export-csv">
+                <i class="ph ph-table" aria-hidden="true"></i>
+                <span>Export CSV</span>
+              </button>
+              <button type="button" class="btn btn-danger-outline" id="btn-clear-all-trigger">
+                <i class="ph ph-trash" aria-hidden="true"></i>
+                <span>Clear All Data</span>
+              </button>
+            </div>
+
+            <div class="danger-confirm-bar" id="clear-all-confirm" hidden>
+              <p class="danger-confirm-text">Erase all sessions, Library subjects, goal, and Countdown exam?</p>
+              <div class="inline-btn-pair">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-all-cancel">Cancel</button>
+                <button type="button" class="btn btn-danger btn-sm" id="btn-clear-all-confirm">Yes, Clear All</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Desk Live Customizer -->
+        <div class="studio-pane" id="studio-pane-desk" role="tabpanel" hidden>
+          <div id="studio-desk-customizer-root"></div>
+        </div>
+
+        <!-- Tab 4: Timers & Alerts -->
+        <div class="studio-pane" id="studio-pane-timers" role="tabpanel" hidden>
+          <div id="studio-timers-root"></div>
+        </div>
+
+        <!-- Tab 5: FAQs & Guide -->
+        <div class="studio-pane" id="studio-pane-faqs" role="tabpanel" hidden>
+          <div class="faq-intro">
+            <p class="settings-hint">Quick answers on how StudySprint stores data, calculates rolling metrics, runs alerts, and streamlines daily sprints.</p>
+          </div>
+          <div class="faq-list" id="faq-accordion">
+            <details class="faq-item" open>
+              <summary class="faq-summary">
+                <span>How does StudySprint save my data without an account?</span>
+                <i class="ph ph-caret-down faq-caret" aria-hidden="true"></i>
+              </summary>
+              <div class="faq-answer">
+                Everything is stored locally in your browser’s <code>localStorage</code>—zero backend, zero logins, zero API keys. Your sessions, Library subjects, Countdown exam, Study Desk setup, wallpaper choice, and even an active Timer persist across page refreshes. Use <strong>Preferences &rarr; Goals &amp; Data</strong> to download a JSON backup or CSV spreadsheet anytime.
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary class="faq-summary">
+                <span>What does “Last 7 Days” count?</span>
+                <i class="ph ph-caret-down faq-caret" aria-hidden="true"></i>
+              </summary>
+              <div class="faq-answer">
+                “Last 7 Days” strictly measures a rolling 7-day window in your local timezone: <strong>today plus the 6 prior calendar days</strong> (not Monday–Sunday). Dates use local <code>YYYY-MM-DD</code> strings with no UTC drift, so late-night study sessions always land on the day you actually studied.
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary class="faq-summary">
+                <span>How is my Weakest Subject calculated?</span>
+                <i class="ph ph-caret-down faq-caret" aria-hidden="true"></i>
+              </summary>
+              <div class="faq-answer">
+                StudySprint averages your <strong>Grasp · Confidence (1–5)</strong> rating across all logged sessions for each subject (case-insensitive). The subject with the lowest average score is highlighted in Command Centre. Ties break cleanly by oldest last-studied date, then alphabetically.
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary class="faq-summary">
+                <span>How do Alerts update?</span>
+                <i class="ph ph-caret-down faq-caret" aria-hidden="true"></i>
+              </summary>
+              <div class="faq-answer">
+                <strong>Alerts</strong> recalculate live whenever you add, edit, delete, or undo a session. Two rules run automatically: (1) a <em>Neglected Subject</em> warning if a subject hasn’t been studied for 3+ days (adjustable from 1–14 days in <strong>Preferences &rarr; Timers</strong>), and (2) your <em>Weekly Target</em> gap showing hours remaining or confirming when you’ve hit your rolling 7-day goal.
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary class="faq-summary">
+                <span>What is the difference between “Save to Library” and “This Session Only”?</span>
+                <i class="ph ph-caret-down faq-caret" aria-hidden="true"></i>
+              </summary>
+              <div class="faq-answer">
+                When you type a brand-new subject in <strong>Capture</strong> or <strong>Launchpad</strong>, StudySprint asks how to treat it. Choosing <strong>Save to Library</strong> pins that subject with its own accent color as a reusable 1-tap chip everywhere. Choosing <strong>This Session Only</strong> logs the session normally for charts, Archive, and Alerts without cluttering your Library.
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary class="faq-summary">
+                <span>How do Timer (including Ice Cube) and Launchpad auto-log sessions?</span>
+                <i class="ph ph-caret-down faq-caret" aria-hidden="true"></i>
+              </summary>
+              <div class="faq-answer">
+                <strong>Timer</strong> runs Countdown or Stopwatch mode with four faces—Digital, Analog, melting isometric <strong>Ice Cube</strong>, and breathing Ring—persisted in <code>localStorage</code> and mirrored in the top Live Status Bar. Press <strong>Finish &amp; Log Session</strong> to pre-fill Capture with your elapsed minutes, subject, and topic. <strong>Launchpad</strong> guides you through a 4-step sprint flow (Briefing &rarr; Pick Focus &rarr; Sprint &rarr; Rate &amp; Seal) and logs directly into Command Centre and Archive when complete.
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary class="faq-summary">
+                <span>How do I customize my Study Desk, Wallpapers, and Glass Depth?</span>
+                <i class="ph ph-caret-down faq-caret" aria-hidden="true"></i>
+              </summary>
+              <div class="faq-answer">
+                Open <strong>Preferences &rarr; Appearance</strong> to pick from 9 studio wallpapers (Auto polarity locks WCAG AA+ text contrast), adjust <strong>Glass Depth</strong> (Subtle, Standard, Vivid), or toggle Reduced Motion. Open <strong>Preferences &rarr; Desk</strong> to switch finishes (Obsidian, Walnut, Ash, Porcelain), overhead lamp tone (Warm, Cool, Off), book count (0–4), spine palette, and desk props with a live preview.
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary class="faq-summary">
+                <span>Keyboard Shortcuts Reference</span>
+                <i class="ph ph-caret-down faq-caret" aria-hidden="true"></i>
+              </summary>
+              <div class="faq-answer">
+                <div class="faq-shortcuts-grid">
+                  <div class="faq-shortcut-row"><kbd>N</kbd><span>Open Capture (new session)</span></div>
+                  <div class="faq-shortcut-row"><kbd>L</kbd><span>Open Launchpad guided sprint</span></div>
+                  <div class="faq-shortcut-row"><kbd>/</kbd><span>Jump to Archive &amp; focus search</span></div>
+                  <div class="faq-shortcut-row"><kbd>Esc</kbd><span>Close the top open modal sheet</span></div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Launchpad 4-Step Guided Daily Workflow Modal -->
+  <div class="modal-backdrop" id="launchpad-modal-root" role="dialog" aria-modal="true" aria-labelledby="lp-title" hidden>
+    <div class="modal-scrim" data-close-modal="launchpad-modal-root"></div>
+    <div class="modal-sheet glass-sheet modal-sheet-lg">
+      <div class="sheet-header">
+        <div>
+          <h2 id="lp-title" class="sheet-title">Launchpad</h2>
+          <p class="sheet-subtitle" id="lp-subtitle">Step 1 of 4 · Daily briefing</p>
+        </div>
+        <button type="button" class="icon-close-btn" data-close-modal="launchpad-modal-root" aria-label="Close Launchpad">
+          <i class="ph ph-x" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="lp-step-bar" aria-label="Launchpad progress">
+        <div class="lp-dots" id="lp-dots">
+          <span class="lp-dot is-active" data-lp-dot="1"></span>
+          <span class="lp-dot" data-lp-dot="2"></span>
+          <span class="lp-dot" data-lp-dot="3"></span>
+          <span class="lp-dot" data-lp-dot="4"></span>
+        </div>
+      </div>
+
+      <div class="sheet-body" id="lp-body">
+        <!-- Step 1: Daily Briefing -->
+        <div class="lp-step" id="lp-step-1"></div>
+
+        <!-- Step 2: Pick Focus -->
+        <div class="lp-step" id="lp-step-2" hidden>
+          <div class="lp-coach-banner" id="lp-coach-banner"></div>
+          <div class="form-group">
+            <label for="lp-subject" class="form-label">Focus Subject</label>
+            <input
+              type="text"
+              id="lp-subject"
+              class="glass-input"
+              maxlength="60"
+              placeholder="e.g., Science, Maths"
+              autocomplete="off"
+            />
+            <p class="field-error" id="lp-err-subject" role="alert" hidden></p>
+            <div class="kit-quick-picks" id="lp-kit-chips" aria-label="Library subjects"></div>
+            <div class="kit-prompt" id="lp-kit-prompt" hidden>
+              <div class="kit-prompt-copy">
+                <i class="ph ph-books" aria-hidden="true"></i>
+                <span id="lp-kit-prompt-text">New subject detected</span>
+              </div>
+              <div class="segmented-control segmented-sm" role="radiogroup" aria-label="Save subject option" id="lp-kit-choice">
+                <button type="button" class="segment-btn is-active" role="radio" aria-checked="true" data-lp-kit-save="true">Save to Library</button>
+                <button type="button" class="segment-btn" role="radio" aria-checked="false" data-lp-kit-save="false">This Session Only</button>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="lp-topic" class="form-label">Topic <span class="label-optional">(optional)</span></label>
+            <input
+              type="text"
+              id="lp-topic"
+              class="glass-input"
+              maxlength="120"
+              placeholder="e.g., Cellular respiration review"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <!-- Step 3: Focus Sprint -->
+        <div class="lp-step" id="lp-step-3" hidden>
+          <div class="lp-sprint-config">
+            <div class="chip-row">
+              <span class="chip-row-label">Sprint</span>
+              <button type="button" class="preset-chip tabular" data-lp-duration="25">25m</button>
+              <button type="button" class="preset-chip tabular" data-lp-duration="45">45m</button>
+              <button type="button" class="preset-chip tabular" data-lp-duration="50">50m</button>
+              <div class="chrono-custom-min">
+                <input
+                  type="number"
+                  id="lp-custom-minutes"
+                  class="glass-input tabular"
+                  min="1"
+                  max="180"
+                  inputmode="numeric"
+                  placeholder="Min"
+                  aria-label="Custom Launchpad sprint minutes"
+                />
+              </div>
+            </div>
+            <div class="segmented-control segmented-sm" role="tablist" aria-label="Launchpad timer face" id="lp-face-tabs">
+              <button type="button" class="segment-btn" role="tab" data-lp-face="digital">Digital</button>
+              <button type="button" class="segment-btn" role="tab" data-lp-face="analog">Analog</button>
+              <button type="button" class="segment-btn" role="tab" data-lp-face="glacier">Ice Cube</button>
+              <button type="button" class="segment-btn" role="tab" data-lp-face="ring">Ring</button>
+            </div>
+          </div>
+
+          <div class="chrono-face-stage lp-face-stage" id="lp-face-stage"></div>
+
+          <div class="lp-sprint-controls">
+            <button type="button" class="btn btn-primary" id="lp-sprint-toggle-btn">
+              <i class="ph ph-play" id="lp-sprint-toggle-icon" aria-hidden="true"></i>
+              <span id="lp-sprint-toggle-label">Start Sprint</span>
+            </button>
+            <button type="button" class="btn btn-ghost" id="lp-already-studied-btn">
+              <span>Already Studied? Log Directly</span>
+              <i class="ph ph-arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 4: Rate & Seal -->
+        <div class="lp-step" id="lp-step-4" hidden>
+          <div class="lp-summary-card" id="lp-summary-card"></div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="lp-seal-date" class="form-label">Date</label>
+              <input type="date" id="lp-seal-date" class="glass-input" />
+              <p class="field-error" id="lp-err-date" role="alert" hidden></p>
+            </div>
+            <div class="form-group">
+              <label for="lp-seal-minutes" class="form-label">Minutes Logged</label>
+              <input type="number" id="lp-seal-minutes" class="glass-input tabular" inputmode="decimal" step="any" />
+              <p class="field-error" id="lp-err-minutes" role="alert" hidden></p>
+            </div>
+          </div>
+          <div class="form-group">
+            <span class="form-label" id="lp-conf-label">Grasp · Confidence 1–5</span>
+            <div class="confidence-selector" id="lp-confidence-selector" role="radiogroup" aria-labelledby="lp-conf-label">
+              <button type="button" class="conf-btn" data-lp-confidence="1" role="radio" aria-checked="false">
+                <span class="conf-num tabular">1</span>
+                <span class="conf-word">Lost</span>
+              </button>
+              <button type="button" class="conf-btn" data-lp-confidence="2" role="radio" aria-checked="false">
+                <span class="conf-num tabular">2</span>
+                <span class="conf-word">Shaky</span>
+              </button>
+              <button type="button" class="conf-btn is-active" data-lp-confidence="3" role="radio" aria-checked="true">
+                <span class="conf-num tabular">3</span>
+                <span class="conf-word">Okay</span>
+              </button>
+              <button type="button" class="conf-btn" data-lp-confidence="4" role="radio" aria-checked="false">
+                <span class="conf-num tabular">4</span>
+                <span class="conf-word">Solid</span>
+              </button>
+              <button type="button" class="conf-btn" data-lp-confidence="5" role="radio" aria-checked="false">
+                <span class="conf-num tabular">5</span>
+                <span class="conf-word">Mastered</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet-footer lp-footer">
+        <button type="button" class="btn btn-ghost" id="lp-back-btn">Back</button>
+        <button type="button" class="btn btn-primary" id="lp-next-btn">
+          <span id="lp-next-label">Continue</span>
+          <i class="ph ph-arrow-right" id="lp-next-icon" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Classic scripts for file:// and http:// compatibility -->
+  <script src="./engine.js"></script>
+  <script src="./svg-assets.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

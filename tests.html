@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudySprint Engine — Phase 1 Test Scorecard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f5f7;
+      --surface: rgba(255, 255, 255, 0.88);
+      --border: rgba(15, 23, 42, 0.08);
+      --text: #0f172a;
+      --muted: #526071;
+      --pass-bg: rgba(52, 199, 89, 0.14);
+      --pass-text: #157347;
+      --fail-bg: rgba(255, 59, 48, 0.14);
+      --fail-text: #b42318;
+      --accent: #007aff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(0, 122, 255, 0.08), transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(52, 199, 89, 0.08), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      padding: 32px 16px 56px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .header-card {
+      background: var(--surface);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 10px 30px rgba(15, 23, 42, 0.05);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .rerun-btn {
+      appearance: none;
+      border: 1px solid rgba(0, 122, 255, 0.25);
+      background: rgba(0, 122, 255, 0.1);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-height: 40px;
+      transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease;
+    }
+
+    .rerun-btn:hover {
+      background: rgba(0, 122, 255, 0.16);
+    }
+
+    .rerun-btn:active {
+      transform: scale(0.97);
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .kpi {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-value.pass {
+      color: var(--pass-text);
+    }
+
+    .kpi-value.fail {
+      color: var(--fail-text);
+    }
+
+    .status-banner {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .status-banner.pass {
+      background: var(--pass-bg);
+      color: var(--pass-text);
+    }
+
+    .status-banner.fail {
+      background: var(--fail-bg);
+      color: var(--fail-text);
+    }
+
+    .results-card {
+      background: var(--surface);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 10px 30px rgba(15, 23, 42, 0.05);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(248, 250, 252, 0.7);
+    }
+
+    tbody td {
+      padding: 13px 16px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .col-num {
+      width: 44px;
+      color: var(--muted);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .col-badge {
+      width: 82px;
+      white-space: nowrap;
+    }
+
+    .col-name {
+      font-weight: 600;
+      width: 34%;
+    }
+
+    .col-detail {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 58px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .badge.pass {
+      background: var(--pass-bg);
+      color: var(--pass-text);
+    }
+
+    .badge.fail {
+      background: var(--fail-bg);
+      color: var(--fail-text);
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 16px 10px 40px;
+      }
+
+      .header-card {
+        padding: 18px;
+      }
+
+      table,
+      thead,
+      tbody,
+      th,
+      td,
+      tr {
+        display: block;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tbody tr {
+        padding: 12px 14px;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      }
+
+      tbody td {
+        padding: 2px 0;
+        border: none;
+        width: auto !important;
+      }
+
+      .col-num,
+      .col-badge {
+        display: inline-block;
+        margin-right: 8px;
+      }
+
+      .col-name {
+        margin-top: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="header-card" aria-label="Test Summary">
+      <div class="top-row">
+        <div>
+          <h1>StudySprint Engine · Automated Test Scorecard</h1>
+          <p class="subtitle">Phase 1 verification suite for <code>engine.js</code> (16 isolated assertions with storage backup &amp; restore)</p>
+        </div>
+        <button id="rerun-btn" class="rerun-btn" type="button">Re-run Tests</button>
+      </div>
+
+      <div class="summary-strip" id="summary-strip">
+        <div class="kpi">
+          <div class="kpi-label">Score</div>
+          <div class="kpi-value" id="kpi-score">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Failed</div>
+          <div class="kpi-value" id="kpi-failed">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Runtime Errors</div>
+          <div class="kpi-value" id="kpi-errors">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Duration</div>
+          <div class="kpi-value" id="kpi-duration">—</div>
+        </div>
+      </div>
+
+      <div id="status-banner" class="status-banner pass" role="status">
+        Running test assertions…
+      </div>
+    </section>
+
+    <section class="results-card" aria-label="Assertion Results">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-num">#</th>
+            <th class="col-badge">Result</th>
+            <th class="col-name">Assertion</th>
+            <th class="col-detail">Detail</th>
+          </tr>
+        </thead>
+        <tbody id="results-body"></tbody>
+      </table>
+    </section>
+
+    <p class="footer-note">
+      Storage isolation active: pre-existing <code>studysprint_v1_*</code> entries are snapshotted before tests and restored afterward.
+    </p>
+  </main>
+
+  <script src="./engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var runtimeErrors = [];
+      window.addEventListener('error', function (evt) {
+        runtimeErrors.push(evt.message || 'Unknown error');
+      });
+      window.addEventListener('unhandledrejection', function (evt) {
+        runtimeErrors.push(evt.reason ? String(evt.reason) : 'Unhandled promise rejection');
+      });
+
+      var E = window.StudySprintEngine;
+
+      function assert(condition, message) {
+        if (!condition) {
+          throw new Error(message || 'Assertion failed');
+        }
+      }
+
+      function assertEqual(actual, expected, label) {
+        if (actual !== expected) {
+          throw new Error(
+            (label ? label + ': ' : '') +
+              'expected ' + JSON.stringify(expected) +
+              ', got ' + JSON.stringify(actual)
+          );
+        }
+      }
+
+      function snapshotStorage() {
+        var backup = {};
+        var keys = Object.keys(E.STORAGE_KEYS);
+        for (var i = 0; i < keys.length; i++) {
+          var k = E.STORAGE_KEYS[keys[i]];
+          try {
+            backup[k] = window.localStorage.getItem(k);
+          } catch (_e) {
+            backup[k] = null;
+          }
+        }
+        return backup;
+      }
+
+      function restoreStorage(backup) {
+        var keys = Object.keys(backup);
+        for (var i = 0; i < keys.length; i++) {
+          var k = keys[i];
+          try {
+            if (backup[k] === null) {
+              window.localStorage.removeItem(k);
+            } else {
+              window.localStorage.setItem(k, backup[k]);
+            }
+          } catch (_e) {
+            // ignore storage errors during cleanup
+          }
+        }
+        E.reloadFromStorage();
+      }
+
+      function buildSuite() {
+        var today = E.getTodayISO();
+        var tomorrow = E.addDaysISO(today, 1);
+
+        return [
+          {
+            name: 'Clean initial state defaults',
+            run: function () {
+              E.resetAllData();
+              E.reloadFromStorage();
+              var st = E.getState();
+              var dash = E.computeDashboard();
+              assertEqual(st.sessions.length, 0, 'sessions.length');
+              assertEqual(st.weeklyGoalHours, 10, 'weeklyGoalHours');
+              assertEqual(dash.weakestSubject, null, 'weakestSubject');
+              assertEqual(runtimeErrors.length, 0, 'runtimeErrors');
+              return '0 sessions, weeklyGoalHours=10, weakestSubject=null, 0 thrown errors';
+            }
+          },
+          {
+            name: 'Validation rejects invalid fields, minutes & confidence',
+            run: function () {
+              var blank = E.validateSession({ date: '', subject: '', minutes: '', confidence: '' });
+              assert(!blank.valid && blank.errors.date && blank.errors.subject && blank.errors.minutes && blank.errors.confidence, 'blank fields must fail');
+
+              var wsSubject = E.validateSession({ date: today, subject: '   \t ', minutes: 30, confidence: 3 });
+              assert(!wsSubject.valid && wsSubject.errors.subject, 'whitespace-only subject must fail');
+
+              var m0 = E.validateSession({ date: today, subject: 'Maths', minutes: 0, confidence: 3 });
+              var mNeg = E.validateSession({ date: today, subject: 'Maths', minutes: -20, confidence: 3 });
+              var mOver = E.validateSession({ date: today, subject: 'Maths', minutes: 2000, confidence: 3 });
+              assert(!m0.valid && m0.errors.minutes, '0 minutes must fail');
+              assert(!mNeg.valid && mNeg.errors.minutes, '-20 minutes must fail');
+              assert(!mOver.valid && mOver.errors.minutes, '2000 minutes must fail');
+
+              var c0 = E.validateSession({ date: today, subject: 'Maths', minutes: 30, confidence: 0 });
+              var c6 = E.validateSession({ date: today, subject: 'Maths', minutes: 30, confidence: 6 });
+              var cFloat = E.validateSession({ date: today, subject: 'Maths', minutes: 30, confidence: 3.5 });
+              assert(!c0.valid && c0.errors.confidence, 'confidence 0 must fail');
+              assert(!c6.valid && c6.errors.confidence, 'confidence 6 must fail');
+              assert(!cFloat.valid && cFloat.errors.confidence, 'confidence 3.5 must fail');
+
+              return 'Rejected blank, whitespace subject, minutes (0, -20, 2000), confidence (0, 6, 3.5)';
+            }
+          },
+          {
+            name: 'Calendar validation rejects impossible & future dates',
+            run: function () {
+              var feb30 = E.validateSession({ date: '2026-02-30', subject: 'Maths', minutes: 30, confidence: 3 });
+              var month13 = E.validateSession({ date: '2026-13-01', subject: 'Maths', minutes: 30, confidence: 3 });
+              var future = E.validateSession({ date: tomorrow, subject: 'Maths', minutes: 30, confidence: 3 });
+              var validToday = E.validateSession({ date: today, subject: 'Maths', minutes: 30, confidence: 3 });
+
+              assert(!feb30.valid && feb30.errors.date, '2026-02-30 must fail');
+              assert(!month13.valid && month13.errors.date, '2026-13-01 must fail');
+              assert(!future.valid && future.errors.date, 'tomorrow must fail');
+              assert(validToday.valid, 'today must pass');
+
+              return 'Rejected 2026-02-30, 2026-13-01, and ' + tomorrow + '; accepted ' + today;
+            }
+          },
+          {
+            name: 'Save & persist session across fresh reload',
+            run: function () {
+              E.resetAllData();
+              var saved = E.saveSession({
+                date: today,
+                subject: '  Maths  ',
+                topic: '  Algebra Basics ',
+                minutes: 45,
+                confidence: 3
+              });
+              assert(saved.ok, 'saveSession must succeed');
+              var expectedId = saved.record.id;
+
+              E.reloadFromStorage();
+              var st = E.getState();
+              assertEqual(st.sessions.length, 1, 'reloaded sessions.length');
+              var reloaded = st.sessions[0];
+              assertEqual(reloaded.id, expectedId, 'id');
+              assertEqual(reloaded.date, today, 'date');
+              assertEqual(reloaded.subject, 'Maths', 'trimmed subject');
+              assertEqual(reloaded.topic, 'Algebra Basics', 'trimmed topic');
+              assertEqual(reloaded.minutes, 45, 'minutes');
+              assertEqual(reloaded.confidence, 3, 'confidence');
+
+              return 'Persisted and reloaded id=' + expectedId + ' identically';
+            }
+          },
+          {
+            name: 'Edit updates in place & recalculates analytics/alerts',
+            run: function () {
+              E.resetAllData();
+              E.setWeeklyGoal(2);
+              var s1 = E.saveSession({ date: today, subject: 'Maths', topic: 'Vectors', minutes: 30, confidence: 2 });
+              var s2 = E.saveSession({ date: today, subject: 'History', topic: 'WWII', minutes: 30, confidence: 4 });
+              assert(s1.ok && s2.ok, 'seed saves must succeed');
+
+              var before = E.computeDashboard();
+              assertEqual(before.totalHours7d, 1, 'before totalHours7d');
+              assertEqual(before.weakestSubject.subject, 'Maths', 'before weakestSubject');
+
+              var edited = E.saveSession(
+                { date: today, subject: 'Maths', topic: 'Vectors Mastery', minutes: 90, confidence: 5 },
+                { editId: s1.record.id }
+              );
+              assert(edited.ok, 'edit must succeed');
+              assertEqual(E.getState().sessions.length, 2, 'edit must update in place');
+
+              var after = E.computeDashboard();
+              var alerts = E.computeAlerts(after);
+              var goalAlert = alerts.find(function (a) { return a.type === 'goal'; });
+              assertEqual(edited.record.id, s1.record.id, 'id preserved');
+              assertEqual(edited.record.createdAt, s1.record.createdAt, 'createdAt preserved');
+              assertEqual(after.totalHours7d, 2, 'after totalHours7d');
+              assertEqual(after.weakestSubject.subject, 'History', 'after weakestSubject');
+              assertEqual(goalAlert.severity, 'success', 'goal alert flips to success');
+
+              return 'Hours 1 -> 2, weakest Maths -> History, goal alert -> success';
+            }
+          },
+          {
+            name: 'Delete removes session & restoreSession undoes',
+            run: function () {
+              E.resetAllData();
+              var s1 = E.saveSession({ date: today, subject: 'Physics', topic: 'Optics', minutes: 40, confidence: 4 });
+              assert(s1.ok, 'save must succeed');
+              var del = E.deleteSession(s1.record.id);
+              assert(del.ok && del.deleted.id === s1.record.id, 'delete must return deleted record');
+              assertEqual(E.getState().sessions.length, 0, 'sessions after delete');
+
+              var restored = E.restoreSession(del.deleted);
+              assert(restored.ok, 'restoreSession must succeed');
+              assertEqual(E.getState().sessions.length, 1, 'sessions after restore');
+              assertEqual(E.getState().sessions[0].id, s1.record.id, 'restored id');
+              assertEqual(E.getState().sessions[0].topic, 'Optics', 'restored topic');
+
+              return 'Deleted and restored id=' + s1.record.id + ' cleanly';
+            }
+          },
+          {
+            name: 'Course Kit toggle & case-insensitive dedup',
+            run: function () {
+              E.resetAllData();
+              var onlyOnce = E.saveSession(
+                { date: today, subject: 'Art', topic: 'Sketching', minutes: 25, confidence: 4 },
+                { addToCourseKit: false }
+              );
+              assert(onlyOnce.ok, 'save without kit must succeed');
+              assert(!E.isSubjectInCourseKit('Art'), 'Art must NOT be in Course Kit');
+              assertEqual(E.getState().courseKit.length, 0, 'courseKit length still 0');
+
+              var add1 = E.saveSession(
+                { date: today, subject: 'Biology', topic: 'Cells', minutes: 30, confidence: 3 },
+                { addToCourseKit: true }
+              );
+              var add2 = E.saveSession(
+                { date: today, subject: 'biology', topic: 'Genetics', minutes: 20, confidence: 4 },
+                { addToCourseKit: true }
+              );
+              assert(add1.ok && add2.ok, 'saves with kit must succeed');
+              assert(E.isSubjectInCourseKit('BIOLOGY'), 'case-insensitive lookup');
+              assertEqual(E.getState().courseKit.length, 1, 'courseKit deduped to 1');
+
+              return 'This-session-only excluded Art; biology/Biology deduped to 1 kit entry';
+            }
+          },
+          {
+            name: 'Rolling 7-day boundary (6d included, 7d excluded)',
+            run: function () {
+              E.resetAllData();
+              var d6 = E.addDaysISO(today, -6);
+              var d7 = E.addDaysISO(today, -7);
+              E.saveSession({ date: d6, subject: 'Maths', topic: 'Day 6', minutes: 60, confidence: 4 });
+              E.saveSession({ date: d7, subject: 'Science', topic: 'Day 7', minutes: 120, confidence: 3 });
+
+              var dash = E.computeDashboard();
+              assertEqual(dash.totalHours7d, 1, 'only 6-day-old session counted');
+              assertEqual(dash.sessionCount7d, 1, 'sessionCount7d');
+              assertEqual(dash.subjectBreakdown7d.length, 1, 'subjectBreakdown7d length');
+              assertEqual(dash.subjectBreakdownAll.length, 2, 'subjectBreakdownAll length');
+
+              return '6d ago (' + d6 + ') included (1h); 7d ago (' + d7 + ') excluded';
+            }
+          },
+          {
+            name: 'Floating-point cleanliness (20+20+20=1h, 45m=0.75h)',
+            run: function () {
+              E.resetAllData();
+              E.saveSession({ date: today, subject: 'Maths', topic: 'A', minutes: 20, confidence: 4 });
+              E.saveSession({ date: today, subject: 'Maths', topic: 'B', minutes: 20, confidence: 4 });
+              E.saveSession({ date: today, subject: 'Maths', topic: 'C', minutes: 20, confidence: 4 });
+
+              var dash1 = E.computeDashboard();
+              assertEqual(dash1.totalHours7d, 1, '20+20+20 minutes === 1 hour');
+              assertEqual(dash1.remainingHours7d, 9, '10 - 1 === 9 remaining');
+
+              E.saveSession({ date: today, subject: 'Science', topic: 'D', minutes: 45, confidence: 3 });
+              var dash2 = E.computeDashboard();
+              var sci = dash2.subjectBreakdown7d.find(function (b) { return b.subject === 'Science'; });
+              assertEqual(sci.hours, 0.75, '45 minutes === 0.75 hours');
+              assertEqual(dash2.totalHours7d, 1.75, 'totalHours7d === 1.75');
+              assertEqual(dash2.remainingHours7d, 8.25, 'remainingHours7d === 8.25');
+
+              return '20+20+20m = 1 exact; 45m = 0.75 exact; total = 1.75 exact';
+            }
+          },
+          {
+            name: 'Weakest subject detection & live update',
+            run: function () {
+              E.resetAllData();
+              var sMath = E.saveSession({ date: today, subject: 'Maths', topic: 'Trig', minutes: 30, confidence: 4 });
+              E.saveSession({ date: today, subject: 'Science', topic: 'Atoms', minutes: 30, confidence: 2 });
+              E.saveSession({ date: today, subject: 'Science', topic: 'Bonding', minutes: 30, confidence: 2 });
+              E.saveSession({ date: today, subject: 'English', topic: 'Poetry', minutes: 30, confidence: 3 });
+
+              var d1 = E.computeDashboard();
+              assertEqual(d1.weakestSubject.subject, 'Science', 'initial weakest');
+              assertEqual(d1.weakestSubject.avgConfidence, 2, 'initial avgConfidence');
+
+              E.saveSession(
+                { date: today, subject: 'Maths', topic: 'Trig', minutes: 30, confidence: 1 },
+                { editId: sMath.record.id }
+              );
+              var d2 = E.computeDashboard();
+              assertEqual(d2.weakestSubject.subject, 'Maths', 'updated weakest');
+              assertEqual(d2.weakestSubject.avgConfidence, 1, 'updated avgConfidence');
+
+              return 'Weakest shifted Science (2/5) -> Maths (1/5) after confidence edit';
+            }
+          },
+          {
+            name: 'F6 Neglected subject alert phrasing & auto-clear',
+            run: function () {
+              E.resetAllData();
+              var d4 = E.addDaysISO(today, -4);
+              E.saveSession({ date: d4, subject: 'Science', topic: 'Optics', minutes: 35, confidence: 2 });
+
+              var alertsBefore = E.computeAlerts(E.computeDashboard());
+              var sciAlert = alertsBefore.find(function (a) { return a.type === 'neglect' && a.subject === 'Science'; });
+              assert(Boolean(sciAlert), 'neglect alert for Science must fire');
+              assertEqual(
+                sciAlert.message,
+                'You haven\u2019t studied Science for 4 days. Time to revise it!',
+                'exact neglect phrasing'
+              );
+
+              E.saveSession({ date: today, subject: 'Science', topic: 'Revision', minutes: 25, confidence: 4 });
+              var alertsAfter = E.computeAlerts(E.computeDashboard());
+              var sciAfter = alertsAfter.find(function (a) { return a.type === 'neglect' && a.subject === 'Science'; });
+              assert(!sciAfter, 'neglect alert must disappear after logging Science today');
+
+              return 'Exact message matched & cleared immediately on today\u2019s Science log';
+            }
+          },
+          {
+            name: 'F6 Weekly gap alert math & success flip',
+            run: function () {
+              E.resetAllData();
+              E.setWeeklyGoal(2);
+              E.saveSession({ date: today, subject: 'Maths', topic: 'Calc', minutes: 45, confidence: 4 });
+
+              var a1 = E.computeAlerts(E.computeDashboard()).find(function (a) { return a.id === 'weekly-gap'; });
+              assertEqual(a1.severity, 'info', 'severity while short');
+              assertEqual(a1.remainingHours, 1.25, 'remainingHours');
+              assertEqual(a1.message, 'You\u2019re 1.25 hours short of this week\u2019s target.', 'gap message');
+
+              E.saveSession({ date: today, subject: 'Maths', topic: 'Integral', minutes: 90, confidence: 4 });
+              var a2 = E.computeAlerts(E.computeDashboard()).find(function (a) { return a.id === 'weekly-gap'; });
+              assertEqual(a2.severity, 'success', 'severity when goal exceeded');
+              assertEqual(a2.remainingHours, 0, 'remainingHours at success');
+
+              return 'Short 1.25h (info) -> 2.25h logged (success)';
+            }
+          },
+          {
+            name: 'F4 Filter & search (subject + date range + text, newest-first)',
+            run: function () {
+              E.resetAllData();
+              var d1 = E.addDaysISO(today, -1);
+              var d3 = E.addDaysISO(today, -3);
+              var d5 = E.addDaysISO(today, -5);
+
+              E.saveSession({ date: d5, subject: 'Maths', topic: 'Algebra Intro', minutes: 30, confidence: 3 });
+              var mid = E.saveSession({ date: d3, subject: 'Maths', topic: 'Algebra Drill', minutes: 30, confidence: 3 });
+              var newest = E.saveSession({ date: d1, subject: 'Maths', topic: 'Linear Algebra', minutes: 40, confidence: 4 });
+              E.saveSession({ date: d1, subject: 'Maths', topic: 'Geometry Proofs', minutes: 25, confidence: 4 });
+              E.saveSession({ date: d1, subject: 'History', topic: 'Algebraic History', minutes: 20, confidence: 4 });
+
+              var filtered = E.getFilteredSessions({
+                subject: 'maths',
+                fromDate: d3,
+                toDate: today,
+                search: 'algebra'
+              });
+
+              assertEqual(filtered.length, 2, 'filtered count');
+              assertEqual(filtered[0].id, newest.record.id, 'first result newest');
+              assertEqual(filtered[1].id, mid.record.id, 'second result older');
+
+              // Same-date tie-break by updatedAt desc
+              var same1 = E.saveSession({ date: today, subject: 'English', topic: 'First', minutes: 15, confidence: 3 });
+              var same2 = E.saveSession({ date: today, subject: 'English', topic: 'Second', minutes: 15, confidence: 3 });
+              var eng = E.getFilteredSessions({ subject: 'English' });
+              assertEqual(eng[0].id, same2.record.id, 'same-date newer updatedAt first');
+              assertEqual(eng[1].id, same1.record.id, 'same-date older updatedAt second');
+
+              return 'Combined subject/date/search returned 2 matches newest-first + same-date tie-break';
+            }
+          },
+          {
+            name: 'Live Status Bar snapshot & persisted running timer',
+            run: function () {
+              E.resetAllData();
+              E.setWeeklyGoal(4);
+              E.saveSession({ date: E.addDaysISO(today, -4), subject: 'Science', topic: 'Cells', minutes: 60, confidence: 3 });
+              E.setHorizon({ name: 'Midterm Exams', date: E.addDaysISO(today, 10) });
+
+              var startMs = Date.now() - 125000;
+              E.setActiveTimer({
+                status: 'running',
+                mode: 'countdown',
+                subject: 'Maths',
+                topic: 'Calculus',
+                targetSeconds: 1500,
+                elapsedBeforePause: 0,
+                startedAtMs: startMs,
+                face: 'glacier'
+              });
+
+              E.reloadFromStorage();
+              var live = E.getLiveTimerSeconds();
+              assert(live.elapsedSeconds >= 125 && live.elapsedSeconds <= 129, 'expected elapsed ~125s, got ' + live.elapsedSeconds);
+              assertEqual(live.remainingSeconds, 1500 - live.elapsedSeconds, 'remainingSeconds math');
+
+              var snap = E.computeStatusSnapshot();
+              assertEqual(snap.progressPercent, 25, 'progressPercent (1h / 4h)');
+              assertEqual(snap.horizonDaysLeft, 10, 'horizonDaysLeft');
+              assertEqual(snap.horizonName, 'Midterm Exams', 'horizonName');
+              assertEqual(snap.alertCount, 2, 'alertCount (1 neglect + 1 weekly gap)');
+              assert(snap.activeTimerSummary && snap.activeTimerSummary.face === 'glacier', 'activeTimerSummary.face');
+
+              return 'progress=25%, horizon=10d, alerts=2, timer elapsed=' + live.elapsedSeconds + 's across reload';
+            }
+          },
+          {
+            name: 'Security escaping & CSV formula neutralization',
+            run: function () {
+              E.resetAllData();
+              var escaped = E.escapeHTML('<script>alert(1)</' + 'script>"\'&');
+              assertEqual(
+                escaped,
+                '&lt;script&gt;alert(1)&lt;/script&gt;&quot;&#39;&amp;',
+                'escapeHTML output'
+              );
+              assert(escaped.indexOf('<script>') === -1, 'no raw script tag');
+
+              E.saveSession({ date: today, subject: '=SUM(A1)', topic: '+HYPERLINK("evil")', minutes: 20, confidence: 3 });
+              E.saveSession({ date: today, subject: '-CMD', topic: '@RISK', minutes: 20, confidence: 3 });
+              var csv = E.exportCSV();
+              assert(csv.indexOf("'=SUM(A1)") !== -1, 'CSV must neutralize = prefix');
+              assert(csv.indexOf("'+HYPERLINK(\"\"evil\"\")") !== -1, 'CSV must neutralize + prefix & escape quotes');
+              assert(csv.indexOf("'-CMD") !== -1, 'CSV must neutralize - prefix');
+              assert(csv.indexOf("'@RISK") !== -1, 'CSV must neutralize @ prefix');
+
+              var parsedJson = JSON.parse(E.exportJSON());
+              assertEqual(parsedJson.schemaVersion, 1, 'JSON schemaVersion');
+              assertEqual(parsedJson.sessions.length, 2, 'JSON session count');
+
+              return 'HTML tags escaped; CSV prefixes (=, +, -, @) neutralized with leading quote';
+            }
+          },
+          {
+            name: 'Corrupted localStorage recovery without crash',
+            run: function () {
+              var keys = Object.keys(E.STORAGE_KEYS);
+              for (var i = 0; i < keys.length; i++) {
+                window.localStorage.setItem(E.STORAGE_KEYS[keys[i]], '{broken');
+              }
+
+              E.reloadFromStorage();
+              var st = E.getState();
+              assertEqual(st.sessions.length, 0, 'sessions fallback');
+              assertEqual(st.weeklyGoalHours, 10, 'weeklyGoalHours fallback');
+              assertEqual(st.courseKit.length, 0, 'courseKit fallback');
+              assertEqual(st.horizon, null, 'horizon fallback');
+              assertEqual(st.activeTimer, null, 'activeTimer fallback');
+              assertEqual(st.settings.wallpaper, 'tahoe-mist', 'settings fallback');
+              assertEqual(st.deskConfig.surface, 'obsidian', 'deskConfig fallback');
+
+              // Verify future setting keys survive merge
+              E.updateSettings({ futureFeatureFlag: true });
+              E.reloadFromStorage();
+              assertEqual(E.getState().settings.futureFeatureFlag, true, 'unknown setting key preserved');
+
+              return 'Recovered all 7 keys from "{broken" to defaults & preserved extension key';
+            }
+          }
+        ];
+      }
+
+      function runSuite() {
+        var tbody = document.getElementById('results-body');
+        var scoreEl = document.getElementById('kpi-score');
+        var failedEl = document.getElementById('kpi-failed');
+        var errorsEl = document.getElementById('kpi-errors');
+        var durationEl = document.getElementById('kpi-duration');
+        var bannerEl = document.getElementById('status-banner');
+
+        var startTime = performance.now();
+        var backup = snapshotStorage();
+        var results = [];
+        var passed = 0;
+        var failed = 0;
+
+        try {
+          var tests = buildSuite();
+          for (var i = 0; i < tests.length; i++) {
+            var t = tests[i];
+            try {
+              var detail = t.run();
+              passed += 1;
+              results.push({ index: i + 1, name: t.name, ok: true, detail: detail });
+            } catch (err) {
+              failed += 1;
+              results.push({
+                index: i + 1,
+                name: t.name,
+                ok: false,
+                detail: err && err.message ? err.message : String(err)
+              });
+            }
+          }
+        } finally {
+          restoreStorage(backup);
+        }
+
+        var elapsedMs = Math.round((performance.now() - startTime) * 100) / 100;
+        var total = results.length;
+
+        var rowsHTML = '';
+        for (var r = 0; r < results.length; r++) {
+          var item = results[r];
+          var cls = item.ok ? 'pass' : 'fail';
+          var label = item.ok ? 'PASS' : 'FAIL';
+          rowsHTML +=
+            '<tr>' +
+            '<td class="col-num">' + E.escapeHTML(item.index) + '</td>' +
+            '<td class="col-badge"><span class="badge ' + cls + '">' + label + '</span></td>' +
+            '<td class="col-name">' + E.escapeHTML(item.name) + '</td>' +
+            '<td class="col-detail">' + E.escapeHTML(item.detail) + '</td>' +
+            '</tr>';
+        }
+        tbody.innerHTML = rowsHTML;
+
+        scoreEl.textContent = passed + ' / ' + total;
+        scoreEl.className = 'kpi-value ' + (failed === 0 ? 'pass' : 'fail');
+
+        failedEl.textContent = String(failed);
+        failedEl.className = 'kpi-value ' + (failed === 0 ? 'pass' : 'fail');
+
+        errorsEl.textContent = String(runtimeErrors.length);
+        errorsEl.className = 'kpi-value ' + (runtimeErrors.length === 0 ? 'pass' : 'fail');
+
+        durationEl.textContent = elapsedMs + ' ms';
+
+        var allOk = failed === 0 && runtimeErrors.length === 0;
+        bannerEl.className = 'status-banner ' + (allOk ? 'pass' : 'fail');
+        bannerEl.textContent = allOk
+          ? 'ALL ' + passed + '/' + total + ' ASSERTIONS PASSED · 0 runtime errors · localStorage restored cleanly'
+          : failed + ' ASSERTION(S) FAILED · ' + runtimeErrors.length + ' runtime error(s)';
+
+        window.__TEST_RESULTS__ = {
+          passed: passed,
+          failed: failed,
+          total: total,
+          runtimeErrors: runtimeErrors.slice(),
+          durationMs: elapsedMs,
+          results: results
+        };
+      }
+
+      document.getElementById('rerun-btn').addEventListener('click', runSuite);
+      runSuite();
+    })();
+  </script>
+</body>
+</html>
